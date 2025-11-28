@@ -15,10 +15,10 @@ def before_all(context):
     context.driver = context.base.driver
 
     response = requests.post(f"{BASE_URL_API}/auth/login", json={
-        # "email": "michael01@gmail.com",
-        # "password": "password123"
-        "email": "dimasss@gmail.com",
-        "password": "dimasss123"
+        "email": "michael01@gmail.com",
+        "password": "password123"
+        # "email": "dimasss@gmail.com",
+        # "password": "dimasss123"
     })
     if response.status_code != 200:
         raise Exception(f"API login failed: {response.text}")
@@ -30,10 +30,10 @@ def before_all(context):
     if not context.access_token or not context.refresh_token:
         raise Exception("Access token or refresh token not found in API response.")
 
-    context.driver.get(f"{BASE_URL_WEB}/students/dashboard")
+    context.driver.get(f"{BASE_URL_WEB}/teachers/dashboard")
 
     WebDriverWait(context.driver, 10).until(
-        EC.presence_of_element_located((By.ID, "dashboard-students"))
+        EC.presence_of_element_located((By.ID, "dashboard-teachers"))
     )
 
     auth_storage = {
@@ -53,7 +53,7 @@ def before_all(context):
 
     try:
         WebDriverWait(context.driver, 10).until(
-            EC.presence_of_element_located((By.ID, "dashboard-students"))
+            EC.presence_of_element_located((By.ID, "dashboard-teachers"))
         )
     except:
         print("Warning: Dashboard element not found, pastikan login berhasil.")
