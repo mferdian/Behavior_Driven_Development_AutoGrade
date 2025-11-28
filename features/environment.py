@@ -15,8 +15,10 @@ def before_all(context):
     context.driver = context.base.driver
 
     response = requests.post(f"{BASE_URL_API}/auth/login", json={
-        "email": "michael01@gmail.com",
-        "password": "password123"
+        "email": "andi88@gmail.com",
+        "password": "userpass123"
+        # "email": "michael01@gmail.com",
+        # "password": "password123"
         # "email": "dimasss@gmail.com",
         # "password": "dimasss123"
     })
@@ -26,16 +28,22 @@ def before_all(context):
     data = response.json().get("data", {})
     context.access_token = data.get("access_token")
     context.refresh_token = data.get("refresh_token")
+    context.role = data.get("role")
 
     if not context.access_token or not context.refresh_token:
         raise Exception("Access token or refresh token not found in API response.")
 
-    context.driver.get(f"{BASE_URL_WEB}/teachers/dashboard")
-
-    WebDriverWait(context.driver, 10).until(
+    
+    if context.role == "admin":
+        context.driver.get(f"{BASE_URL_WEB}/teachers/dashboard")
+        WebDriverWait(context.driver, 10).until(
         EC.presence_of_element_located((By.ID, "dashboard-teachers"))
-    )
-
+        )
+    else:
+        context.driver.get(f"{BASE_URL_WEB}/students/dashboard")
+        WebDriverWait(context.driver, 10).until(
+        EC.presence_of_element_located((By.ID, "dashboard-students"))
+        )
     auth_storage = {
         "state": {
             "accessToken": context.access_token,
@@ -52,9 +60,14 @@ def before_all(context):
     context.driver.refresh()
 
     try:
-        WebDriverWait(context.driver, 10).until(
+        if context.role == "admin":
+            WebDriverWait(context.driver, 10).until(
             EC.presence_of_element_located((By.ID, "dashboard-teachers"))
-        )
+            )
+        else:
+            WebDriverWait(context.driver, 10).until(
+            EC.presence_of_element_located((By.ID, "dashboard-students"))
+            )
     except:
         print("Warning: Dashboard element not found, pastikan login berhasil.")
 
