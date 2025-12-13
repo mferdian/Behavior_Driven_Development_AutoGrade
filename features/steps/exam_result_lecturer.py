@@ -38,8 +38,9 @@ def step_open_class_dropdown(context):
 
 @then('the lecturer selects the "{class_name}" class')
 def step_select_class(context, class_name):
+    print("Selecting class:", class_name)
     # XPATH harus memakai string formatting python
-    xpath = f"//div[@role='option']//span[normalize-space(text())='{class_name.lower()}']"
+    xpath = f"//div[@role='option']//span[normalize-space(text())='{class_name}']"
 
     item = WebDriverWait(context.driver, 10).until(
         EC.element_to_be_clickable((By.XPATH, xpath))
